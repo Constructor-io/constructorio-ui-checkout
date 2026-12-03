@@ -11,21 +11,21 @@ describe('StripeLoader: client', () => {
 
   it('calls loadStripe for a new key without beta flag in elements mode', async () => {
     const result = stripeLoader.getStripe(DEMO_PUBLISHABLE_KEY, 'elements');
-    expect(loadStripe).toHaveBeenCalledWith(DEMO_PUBLISHABLE_KEY, undefined);
     expect(result).toBeInstanceOf(Promise);
     await expect(result).resolves.toEqual({
       elements: expect.any(Function) as unknown,
     });
+    expect(loadStripe).toHaveBeenCalledWith(DEMO_PUBLISHABLE_KEY, undefined);
   });
 
   it('calls loadStripe with beta flag in form mode', async () => {
     const result = stripeLoader.getStripe(DEMO_PUBLISHABLE_KEY, 'form');
-    expect(loadStripe).toHaveBeenCalledWith(DEMO_PUBLISHABLE_KEY, {
-      betas: ['custom_checkout_payment_form_1'],
-    });
     expect(result).toBeInstanceOf(Promise);
     await expect(result).resolves.toEqual({
       elements: expect.any(Function) as unknown,
+    });
+    expect(loadStripe).toHaveBeenCalledWith(DEMO_PUBLISHABLE_KEY, {
+      betas: ['custom_checkout_payment_form_1'],
     });
   });
 
@@ -33,8 +33,8 @@ describe('StripeLoader: client', () => {
     const first = stripeLoader.getStripe(DEMO_PUBLISHABLE_KEY);
     const second = stripeLoader.getStripe(DEMO_PUBLISHABLE_KEY);
     expect(first).toBe(second);
-    expect(loadStripe).toHaveBeenCalledTimes(1);
     await first;
+    expect(loadStripe).toHaveBeenCalledTimes(1);
   });
 
   it('calls loadStripe again for a different key', async () => {
@@ -56,5 +56,18 @@ describe('StripeLoader: client', () => {
     stripeLoader.clearAll();
     await stripeLoader.getStripe('pk_test_key_a');
     expect(loadStripe).toHaveBeenCalledTimes(3);
+  });
+
+  it('rejects with a clear error when @stripe/stripe-js is not installed', async () => {
+    vi.resetModules();
+    vi.doMock('@stripe/stripe-js', () => {
+      throw new Error('Cannot find module');
+    });
+    const { default: loader } =
+      await import('@src/providers/stripe/stripeLoader');
+    await expect(loader.getStripe(DEMO_PUBLISHABLE_KEY)).rejects.toThrow(
+      'CioStripePaymentStep needs @stripe/stripe-js. Install it to use the Stripe step.'
+    );
+    vi.doUnmock('@stripe/stripe-js');
   });
 });

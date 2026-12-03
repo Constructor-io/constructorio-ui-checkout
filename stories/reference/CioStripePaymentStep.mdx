@@ -7,6 +7,12 @@ import * as Stories from './CioStripePaymentStep.stories';
 
 The built-in Stripe payment step. It creates the session, loads Stripe.js, renders Stripe's payment UI, and calls `flow.next()` when the payment succeeds. Mount it inside a `<CioCheckoutProvider provider="stripe">`.
 
+This step needs the Stripe packages. Install them next to the library:
+
+```bash
+npm i @stripe/stripe-js @stripe/react-stripe-js
+```
+
 ```tsx
 import {
   CioCheckoutProvider,

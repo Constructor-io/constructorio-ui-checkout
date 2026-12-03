@@ -16,6 +16,14 @@ It works with React, with plain JavaScript, or as a `<script>` tag bundle. Other
 npm i @constructor-io/constructorio-ui-checkout
 ```
 
+Using the Stripe step? Also install the Stripe packages:
+
+```bash
+npm i @stripe/stripe-js @stripe/react-stripe-js
+```
+
+Sites that use only the Shop Pay or Fiserv step do not need them.
+
 ## Usage
 
 ```tsx

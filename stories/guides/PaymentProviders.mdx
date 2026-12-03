@@ -31,6 +31,10 @@ Passing `provider="stripe"` narrows `onCreateSession` to return a
 `StripePaymentSession` (`{ clientSecret, publishableKey }`) and allows
 `<CioStripePaymentStep>` to be mounted.
 
+The Stripe step needs `@stripe/stripe-js` and `@stripe/react-stripe-js`.
+Install them with `npm i @stripe/stripe-js @stripe/react-stripe-js`. The
+Fiserv and Shop Pay steps do not need them.
+
 ```tsx
 <CioCheckoutProvider
   provider="stripe"

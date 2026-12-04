@@ -6,7 +6,13 @@ import { Meta } from '@storybook/addon-docs/blocks';
 
 The library follows semantic versioning. A major version can remove or rename public API. Minor and patch versions do not.
 
-This page lists what changed in 2.1 and covers the move from 1.x to 2.0. Most apps need a few import changes and nothing else.
+This page lists what changed in 2.1 and 2.2 and covers the move from 1.x to 2.0. Most apps need a few import changes and nothing else.
+
+## 2.2.0
+
+No breaking changes.
+
+- Changed: `@stripe/stripe-js` and `@stripe/react-stripe-js` are now optional peer dependencies. Sites that use only `<CioShopPayPaymentStep>` or `<CioFiservPaymentStep>` no longer need to install them. The Stripe step loads `@stripe/stripe-js` the first time it runs. Stripe sites need no change.
 
 ## 2.1.0
 

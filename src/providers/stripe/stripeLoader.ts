@@ -1,17 +1,36 @@
-import type { Stripe } from '@stripe/stripe-js';
-import { loadStripe } from '@stripe/stripe-js';
+import type * as StripeJs from '@stripe/stripe-js';
 
 import type { CheckoutStripeUiMode } from '@src/types';
 
 const CHECKOUT_FORM_BETA = 'custom_checkout_payment_form_1';
 
+// Loaded on first use, so sites without the Stripe step need no @stripe/stripe-js.
+// The try block makes webpack warn, not fail, when the package is missing.
+async function loadStripe(
+  publishableKey: string,
+  options?: StripeJs.StripeConstructorOptions
+): Promise<StripeJs.Stripe | null> {
+  let stripeJs: typeof StripeJs;
+  try {
+    stripeJs = await import('@stripe/stripe-js');
+  } catch {
+    throw new Error(
+      'CioStripePaymentStep needs @stripe/stripe-js. Install it to use the Stripe step.'
+    );
+  }
+  return stripeJs.loadStripe(publishableKey, options);
+}
+
 class StripeLoader {
-  private readonly stripeInstances = new Map<string, Promise<Stripe | null>>();
+  private readonly stripeInstances = new Map<
+    string,
+    Promise<StripeJs.Stripe | null>
+  >();
 
   getStripe(
     publishableKey: string,
     uiMode: CheckoutStripeUiMode = 'form'
-  ): Promise<Stripe | null> {
+  ): Promise<StripeJs.Stripe | null> {
     const cacheKey = `${publishableKey}:${uiMode}`;
     const existing = this.stripeInstances.get(cacheKey);
     if (existing) {
